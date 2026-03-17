@@ -1,0 +1,80 @@
+---
+title: 'Phishing templates'
+description: 'All 30 NexPhisher phishing page templates, their menu numbers, sub-options, and internal identifiers.'
+keywords: ['nexphisher', 'templates', 'phishing pages', 'facebook', 'instagram', 'google']
+---
+
+NexPhisher ships with 30 platform templates selectable from the main menu. Four platforms offer multiple page variants through a sub-menu; the remaining 26 go directly to the tunnel menu with a single template.
+
+## Platforms with sub-menus
+
+The following platforms present a sub-menu after selection. Each sub-option maps to a distinct internal website identifier used to load the correct template files from `.Modules/`.
+
+### Facebook — menu option 01
+
+| Sub-option | Template name                       | Internal identifier |
+|------------|-------------------------------------|---------------------|
+| 01         | Traditional Login Page              | `facebook`          |
+| 02         | Advanced Voting Poll Login Page     | `fb_advanced`       |
+| 03         | Fake Security Login Page            | `fb_security`       |
+| 04         | Facebook Messenger Login Page       | `fb_messenger`      |
+
+### Instagram — menu option 02
+
+| Sub-option | Template name                       | Internal identifier |
+|------------|-------------------------------------|---------------------|
+| 01         | Traditional Login Page              | `instagram`         |
+| 02         | Auto Followers Login Page           | `ig_followers`      |
+| 03         | Blue Badge Verify Login Page        | `ig_verify`         |
+
+### Google/Gmail — menu option 03
+
+| Sub-option | Template name                       | Internal identifier |
+|------------|-------------------------------------|---------------------|
+| 01         | Gmail Old Login Page                | `google`            |
+| 02         | Gmail New Login Page                | `google_new`        |
+| 03         | Advanced Voting Poll                | `google_poll`       |
+
+### VK — menu option 29
+
+| Sub-option | Template name                       | Internal identifier |
+|------------|-------------------------------------|---------------------|
+| 01         | Traditional Login Page              | `vk`                |
+| 02         | Advanced Voting Poll Login Page     | `vk_poll`           |
+
+## Single-template platforms
+
+These platforms have exactly one template. Selecting the menu option goes directly to the tunnel menu.
+
+| Menu # | Platform       | Internal identifier   |
+|--------|----------------|-----------------------|
+| 04     | Microsoft      | `microsoft`           |
+| 05     | Netflix        | `netflix`             |
+| 06     | PayPal         | `paypal`              |
+| 07     | Steam          | `steam`               |
+| 08     | Twitter        | `twitter`             |
+| 09     | PlayStation    | `playstation`         |
+| 10     | GitHub         | `github`              |
+| 11     | Twitch         | `twitch`              |
+| 12     | Pinterest      | `pinterest`           |
+| 13     | Snapchat       | `snapchat`            |
+| 14     | LinkedIn       | `linkedin`            |
+| 15     | eBay           | `ebay`                |
+| 16     | Dropbox        | `dropbox`             |
+| 17     | ProtonMail     | `protonmail`          |
+| 18     | Spotify        | `spotify`             |
+| 19     | Reddit         | `reddit`              |
+| 20     | Adobe          | `adobe`               |
+| 21     | DeviantArt     | `deviantart`          |
+| 22     | Badoo          | `badoo`               |
+| 23     | Origin         | `origin`              |
+| 24     | CryptoCoinSniper | `cryptocoinsniper`  |
+| 25     | Yahoo          | `yahoo`               |
+| 26     | WordPress      | `wordpress`           |
+| 27     | Yandex         | `yandex`              |
+| 28     | StackOverflow  | `stackoverflow`       |
+| 30     | XBOX           | `xbox`                |
+
+<Note>
+  The internal identifier determines which directory is copied from `.Modules/` into `.htr/www/` at runtime, and is also used as the log file name: `logs/<identifier>.log`.
+</Note>

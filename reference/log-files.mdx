@@ -1,0 +1,129 @@
+---
+title: 'Log files'
+description: 'How NexPhisher captures, stores, and formats credentials and IP addresses.'
+sidebarTitle: 'Log files'
+icon: 'file-lines'
+keywords: ['logs', 'credentials', 'ip address', 'capture', 'usernames']
+---
+
+NexPhisher writes captured credentials and visitor IP addresses to log files in the NexPhisher root directory. Log files **accumulate across sessions** — each new capture is appended to the existing file rather than overwriting it.
+
+## File locations
+
+<Columns cols={2}>
+  <Card title="Credential logs" icon="key">
+    `logs/<identifier>.log`  
+    One file per template. For example, `logs/facebook.log` or `logs/instagram.log`.
+  </Card>
+  <Card title="IP address log" icon="location-dot">
+    `ip.txt`  
+    A single file in the NexPhisher root that accumulates all captured IP addresses across all templates.
+  </Card>
+</Columns>
+
+### Directory structure
+
+```text
+nexphisher/
+├── ip.txt                  # Accumulated IP addresses (all templates)
+└── logs/
+    ├── facebook.log
+    ├── fb_advanced.log
+    ├── instagram.log
+    └── ...                 # One file per template identifier
+```
+
+## What gets captured
+
+| Field | Source file | Parse pattern |
+|-------|-------------|---------------|
+| Username | `.htr/www/usernames.txt` | `Username:.*` |
+| Password | `.htr/www/usernames.txt` | `Pass:.*` |
+| Victim IP address | `.htr/www/ip.txt` | `IP:.*` (via `ip.php`) |
+
+The `ip.php` script is copied into the web server directory alongside each template. It records the visitor's IP address when the page is loaded.
+
+## How capture works
+
+<Steps>
+  <Step title="Victim loads the phishing page">
+    The PHP web server serves the template. The bundled `ip.php` script writes the visitor's IP address to `.htr/www/ip.txt`.
+  </Step>
+  <Step title="Victim submits credentials">
+    The template's form handler writes the submitted username and password to `.htr/www/usernames.txt` in the format:
+
+    ```text
+    Username: victim@example.com
+    Pass: hunter2
+    ```
+  </Step>
+  <Step title="Main script detects the files">
+    The `datafound()` function polls every `0.75` seconds in a loop, checking for the existence of `.htr/www/ip.txt` and `.htr/www/usernames.txt`.
+  </Step>
+  <Step title="Credentials are printed and saved">
+    When `usernames.txt` is found, `grab_creds()` reads and prints the username and password to the terminal, then **appends** the raw file contents to `logs/<identifier>.log`.
+
+    When `ip.txt` is found, `grab_ip()` reads and prints the IP address to the terminal, then **appends** the raw file contents to `ip.txt` in the root directory.
+  </Step>
+  <Step title="Temporary files are deleted">
+    After reading, both `.htr/www/usernames.txt` and `.htr/www/ip.txt` are deleted so the loop can detect the next submission.
+  </Step>
+</Steps>
+
+## Log file format
+
+Credential log entries are the raw contents of `usernames.txt` as written by the PHP template. Each entry follows this format:
+
+```text
+Username: victim@example.com
+Pass: hunter2
+```
+
+Because credentials are appended in append mode, a log file with multiple captures looks like:
+
+```text
+Username: first@example.com
+Pass: password123
+Username: second@example.com
+Pass: hunter2
+```
+
+The IP log (`ip.txt`) appends entries from `.htr/www/ip.txt`, which contains:
+
+```text
+IP: 203.0.113.42
+```
+
+## Reading logs
+
+To view all captured credentials for a specific template:
+
+```bash
+cat logs/facebook.log
+```
+
+To extract only usernames from a log file:
+
+```bash
+grep 'Username:' logs/facebook.log
+```
+
+To extract only passwords:
+
+```bash
+grep 'Pass:' logs/facebook.log
+```
+
+To view all captured IP addresses:
+
+```bash
+cat ip.txt
+```
+
+<Note>
+  Log files are not created automatically — the `logs/` directory must exist before NexPhisher runs. The setup script (`bash setup`) creates this directory during installation.
+</Note>
+
+<Warning>
+  Credential log files accumulate indefinitely. Each new session appends to the existing file. If you want to start fresh, delete or archive the relevant `logs/<identifier>.log` file before starting a new session.
+</Warning>

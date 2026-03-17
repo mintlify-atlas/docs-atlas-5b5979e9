@@ -1,0 +1,121 @@
+---
+title: 'Port forwarding'
+description: 'The five tunneling options available in NexPhisher and how each one exposes the local phishing page to the internet.'
+keywords: ['nexphisher', 'port forwarding', 'ngrok', 'serveo', 'localxpose', 'localhostrun', 'tunnel']
+---
+
+After selecting a template, NexPhisher asks you to choose a port-forwarding method. Each option starts a local PHP server and then creates a public URL through a different tunneling mechanism.
+
+<CardGroup cols={2}>
+  <Card title="LocalHost" icon="house">
+    Serves on `127.0.0.1:5555`. No external exposure — useful for local testing.
+  </Card>
+  <Card title="Ngrok" icon="globe">
+    Tunnels through the Ngrok service. Requires an account and authtoken. Default selection.
+  </Card>
+  <Card title="Serveo" icon="triangle-exclamation">
+    SSH tunnel to serveo.net. Currently marked as down in the menu.
+  </Card>
+  <Card title="LocalXpose" icon="link">
+    Uses the `loclx` binary. Supports custom subdomains. URL format: `https://*.loclx.io`.
+  </Card>
+  <Card title="LocalHostRun" icon="server">
+    SSH tunnel to `ssh.localhost.run`. No subdomain customization.
+  </Card>
+</CardGroup>
+
+## Option 01 — LocalHost
+
+The page is served locally only. No tunnel is created.
+
+**PHP server:** `http://127.0.0.1:5555`
+
+```bash
+php -S 127.0.0.1:5555
+```
+
+The tool polls for submitted credentials in the same way as all other options, but the page is only reachable from the same machine.
+
+## Option 02 — Ngrok
+
+**PHP server:** `http://127.0.0.1:5555`
+
+Ngrok is started against port 5555 and the public URL is retrieved from the local Ngrok API:
+
+```bash
+curl -s -N http://127.0.0.1:4040/api/tunnels
+```
+
+The script waits 7 seconds for Ngrok to establish the tunnel before fetching the URL. The resulting HTTPS URL is printed for you to send to the target.
+
+<Warning>
+  Ngrok requires you to have signed up for an account and configured an authtoken before use. Without a valid authtoken, the tunnel will not start.
+</Warning>
+
+## Option 03 — Serveo
+
+**PHP server:** `http://127.0.0.1:<port>` (configurable, default `5555`)
+
+Serveo creates a reverse SSH tunnel to `serveo.net`. The tool prompts for:
+
+- **Port** — the local PHP server port (default: `5555`).
+- **Custom subdomain** — whether to request a specific subdomain (default: `Y`). The default subdomain value is `<website><random_number>` (e.g., `facebook17423`).
+
+The tunnel command issued (with a custom subdomain) is:
+
+```bash
+ssh -o StrictHostKeyChecking=no \
+    -o ServerAliveInterval=60 \
+    -o ServerAliveCountMax=60 \
+    -R <subdomain>:80:localhost:<port> serveo.net
+```
+
+Without a custom subdomain:
+
+```bash
+ssh -o StrictHostKeyChecking=no \
+    -o ServerAliveInterval=60 \
+    -R 80:localhost:<port> serveo.net
+```
+
+<Warning>
+  Serveo is shown as **Currently Down** in the tunnel menu. The option is present in the code but the service may be unavailable.
+</Warning>
+
+## Option 04 — LocalXpose
+
+**PHP server:** `http://127.0.0.1:4142`
+
+LocalXpose uses the bundled `loclx` binary located at `.htr/loclx`. The tool prompts for:
+
+- **Custom subdomain** — whether to request a specific subdomain (default: `Y`). The default value is `<website><random_number>`.
+
+With a custom subdomain:
+
+```bash
+./.htr/loclx tunnel http --to :4142 --subdomain <subdomain>
+```
+
+Without a custom subdomain:
+
+```bash
+./.htr/loclx tunnel http --to :4142
+```
+
+The script waits 8 seconds for the tunnel to start, then extracts the public URL by matching the pattern `https://*.loclx.io` from the tunnel output.
+
+## Option 05 — LocalHostRun
+
+**PHP server:** `http://127.0.0.1:4545`
+
+LocalHostRun uses a plain SSH reverse tunnel with no additional options or subdomain prompts:
+
+```bash
+ssh -R 80:localhost:4545 ssh.localhost.run
+```
+
+Unlike other options, LocalHostRun runs the SSH command in the foreground. The public URL is printed directly by the SSH session in the terminal output. The tool instructs you to press `Ctrl+C` to stop the SSH connection and then enter the credential-polling loop.
+
+<Note>
+  For all options except LocalHostRun, NexPhisher runs the PHP server and tunnel process in the background and enters a polling loop automatically. With LocalHostRun the SSH process runs in the foreground; press `Ctrl+C` to end the SSH session and view captured credentials.
+</Note>

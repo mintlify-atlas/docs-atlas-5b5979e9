@@ -1,0 +1,234 @@
+---
+title: "Troubleshooting"
+description: "Solutions for common errors and issues in NexPhisher."
+---
+
+## Startup errors
+
+<AccordionGroup>
+  <Accordion title='"Packages are not Installed ! type bash setup"'>
+    NexPhisher checks for `php`, `curl`, `ssh`, and `unzip` in your `PATH` before it runs. If any one of those four binaries is missing, you will see:
+
+    ```
+    Packages are not Installed ! type bash setup
+    ```
+
+    Run the setup script to install all required packages:
+
+    ```bash
+    bash setup
+    ```
+
+    The setup script calls `apt-get install` for `ssh`, `curl`, `php`, `unzip`, and `openssh-server`. If you are on Termux (Android), use the Termux-specific setup script instead:
+
+    ```bash
+    bash tmux_setup
+    ```
+  </Accordion>
+
+  <Accordion title='"Packages are not Found ! type bash setup"'>
+    After checking for binaries, NexPhisher also verifies that the `.htr/` and `.Modules/` directories exist in the working directory. If either directory is missing, you will see:
+
+    ```
+    Packages are not Found ! type bash setup
+    ```
+
+    This usually means you skipped the setup step or ran NexPhisher from the wrong directory. Run setup from inside the `nexphisher` project directory:
+
+    ```bash
+    cd nexphisher
+    bash setup
+    ```
+
+    The setup script creates `.htr/`, unpacks `Modules.zip` into `.Modules/`, and creates the `logs/` directory.
+  </Accordion>
+</AccordionGroup>
+
+## Installation and setup errors
+
+<AccordionGroup>
+  <Accordion title='"Error [!] Install Ngrok Manually."'>
+    During `bash setup`, the script downloads the Ngrok binary from `bin.equinox.io`. If the download fails — due to no internet connection, a firewall block, or the URL returning no file — the expected zip file will not exist and setup will print:
+
+    ```
+    Error [!] Install Ngrok Manually.
+    ```
+
+    To resolve this:
+
+    1. Check your internet connection.
+    2. Download the appropriate Ngrok binary manually from [ngrok.com](https://ngrok.com/download).
+    3. Extract the `ngrok` binary and move it into the `.htr/` directory:
+
+    ```bash
+    mv ngrok .htr/ngrok
+    chmod +x .htr/ngrok
+    ```
+  </Accordion>
+
+  <Accordion title='"Error [!] Install LocalXpose Manually."'>
+    The setup script downloads the LocalXpose binary (`loclx`) from `lxpdownloads.sgp1.digitaloceanspaces.com`. If that download fails, setup will print:
+
+    ```
+    Error [!] Install LocalXpose Manually.
+    ```
+
+    To resolve this:
+
+    1. Check your internet connection.
+    2. Download the `loclx` binary manually from [localxpose.io](https://localxpose.io/).
+    3. Move and permission the binary:
+
+    ```bash
+    mv loclx .htr/loclx
+    chmod +x .htr/loclx
+    ```
+  </Accordion>
+</AccordionGroup>
+
+## Ngrok tunnel issues
+
+<AccordionGroup>
+  <Accordion title="Ngrok URL not appearing">
+    After starting Ngrok, the script waits 7 seconds and then queries `http://127.0.0.1:4040/api/tunnels` to retrieve the public URL. If Ngrok has not started, crashed, or is not authenticated, the URL will be empty and nothing will be printed.
+
+    Common causes:
+
+    - **No authtoken configured.** Ngrok requires a free account and a configured authtoken. The NexPhisher setup script does not configure an authtoken. Register at [ngrok.com](https://ngrok.com), then run:
+
+      ```bash
+      .htr/ngrok authtoken YOUR_TOKEN_HERE
+      ```
+
+    - **Port 4040 not reachable.** If `127.0.0.1:4040` is blocked or in use, the API call will return nothing. Check with:
+
+      ```bash
+      curl -s http://127.0.0.1:4040/api/tunnels
+      ```
+
+    - **Ngrok binary not executable.** Verify with `ls -l .htr/ngrok` and run `chmod +x .htr/ngrok` if needed.
+  </Accordion>
+
+  <Accordion title="Ngrok process does not stop cleanly">
+    NexPhisher's `stop()` function runs `pkill -f -2 ngrok` and `killall ngrok` when you press Ctrl+C. If the process is still running after exit, kill it manually:
+
+    ```bash
+    pkill -f ngrok
+    ```
+  </Accordion>
+</AccordionGroup>
+
+## Serveo tunnel issues
+
+<AccordionGroup>
+  <Accordion title="Serveo is marked 'Currently Down'">
+    The tunnel selection menu shows option 03 as:
+
+    ```
+    [03] Serveo [Currently Down]
+    ```
+
+    This label is hardcoded in the script and reflects that Serveo.net has been intermittently unavailable. You can still select option 03, but the SSH connection to `serveo.net` is likely to fail and no URL will be returned.
+
+    Use Ngrok (02), LocalXpose (04), or LocalHostRun (05) as alternatives.
+  </Accordion>
+
+  <Accordion title="Serveo URL is empty after waiting">
+    The script connects via SSH and waits 7 seconds for Serveo to return a URL, writing the output to `.nexlink`. If the connection fails, `.nexlink` will be empty.
+
+    - Serveo uses `StrictHostKeyChecking=no`, so you will not be prompted for host verification — if the connection is hanging, the service is likely unreachable.
+    - Try LocalHostRun as a direct alternative: it uses the same SSH-based approach via `ssh.localhost.run`.
+  </Accordion>
+</AccordionGroup>
+
+## LocalXpose issues
+
+<AccordionGroup>
+  <Accordion title="Custom subdomain not working with LocalXpose">
+    Custom subdomains on LocalXpose require a registered account. Without one, the `--subdomain` flag will be rejected by the server.
+
+    Register at [localxpose.io](https://localxpose.io/), then log in through the `loclx` binary before running NexPhisher:
+
+    ```bash
+    .htr/loclx login
+    ```
+  </Accordion>
+
+  <Accordion title="LocalXpose URL is empty after waiting">
+    The script waits 8 seconds for `loclx` to write a URL to `.nexlink`. If the binary is not executable or the login token is missing, the file will be empty.
+
+    Verify the binary:
+
+    ```bash
+    ls -l .htr/loclx
+    chmod +x .htr/loclx
+    ```
+
+    Then check that you are logged in:
+
+    ```bash
+    .htr/loclx login
+    ```
+  </Accordion>
+</AccordionGroup>
+
+## PHP server issues
+
+<AccordionGroup>
+  <Accordion title="PHP server fails to start">
+    NexPhisher uses the PHP built-in web server (`php -S`). This requires PHP 5.6 or later. If PHP is too old or not installed, the server will not start.
+
+    Check your PHP version:
+
+    ```bash
+    php --version
+    ```
+
+    If PHP is missing, run `bash setup` to install it via `apt-get`.
+  </Accordion>
+
+  <Accordion title="Port already in use">
+    Each tunneling method binds to a specific local port:
+
+    | Tunnel option | Port |
+    |---|---|
+    | LocalHost | 5555 |
+    | Ngrok | 5555 |
+    | Serveo | 5555 (default, configurable) |
+    | LocalXpose | 4142 |
+    | LocalHostRun | 4545 |
+
+    If another process is already using the required port, the PHP server will fail silently. Identify and stop the conflicting process:
+
+    ```bash
+    # Find what is using port 5555
+    ss -tlnp | grep 5555
+    ```
+  </Accordion>
+</AccordionGroup>
+
+## Process cleanup
+
+<AccordionGroup>
+  <Accordion title="Processes still running after exit">
+    Pressing Ctrl+C triggers the `stop()` function, which attempts to kill `ngrok`, `php`, and `ssh` processes using `pkill` and `killall`. If any of these processes remain after NexPhisher exits, kill them manually:
+
+    ```bash
+    pkill -f ngrok
+    pkill -f php
+    pkill -f ssh
+    ```
+
+    <Warning>
+      `pkill -f ssh` will kill **all** SSH processes on the system, not just the one started by NexPhisher. On a server with active SSH sessions, use a more targeted command such as `kill <pid>`.
+    </Warning>
+  </Accordion>
+
+  <Accordion title=".nexlink file left behind">
+    NexPhisher deletes `.nexlink` at startup (in `tunnel_menu()`) and on exit (in `stop()`). If the file persists after an unexpected crash, remove it manually:
+
+    ```bash
+    rm -f .nexlink
+    ```
+  </Accordion>
+</AccordionGroup>

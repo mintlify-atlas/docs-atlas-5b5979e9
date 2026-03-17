@@ -1,0 +1,153 @@
+---
+title: 'Setup options'
+description: 'How to run the NexPhisher setup script on Linux and Termux (Android).'
+keywords: ['setup', 'install', 'termux', 'linux', 'tmux_setup', 'android']
+---
+
+NexPhisher ships with two setup scripts: one for standard Linux systems and one for Termux on Android. Choose the script that matches your environment.
+
+<Tabs>
+  <Tab title="Linux">
+    Run the `setup` script using `apt-get`:
+
+    ```bash
+    bash setup
+    ```
+
+    **Package manager:** `apt-get`
+
+    **Packages installed:**
+
+    | Package | Notes |
+    |---|---|
+    | `ssh` | SSH client |
+    | `curl` | HTTP client |
+    | `php` | Local web server |
+    | `unzip` | Archive extraction |
+    | `openssh-server` | SSH server daemon |
+  </Tab>
+  <Tab title="Termux (Android)">
+    Run the `tmux_setup` script from within Termux:
+
+    ```bash
+    bash tmux_setup
+    ```
+
+    **Package manager:** `apt` (Termux's own package manager)
+
+    The script runs a full package upgrade before installing:
+
+    ```bash
+    apt update
+    apt upgrade -y
+    ```
+
+    **Packages installed:**
+
+    | Package | Notes |
+    |---|---|
+    | `curl` | HTTP client |
+    | `openssh` | SSH client (not `openssh-server`) |
+    | `php` | Local web server |
+    | `unzip` | Archive extraction |
+
+    <Info>
+      Termux uses its own package repository that mirrors Debian `apt`, but uses the `apt` command directly rather than `apt-get`.
+    </Info>
+  </Tab>
+</Tabs>
+
+## What setup does
+
+Both scripts perform the same environment setup steps after installing packages.
+
+<Steps>
+  <Step title="Display the NexPhisher banner">
+    Prints the ASCII art banner and version info to the terminal.
+  </Step>
+
+  <Step title="Create .htr/ directory">
+    Creates `.htr/` in the current directory if it does not already exist. This directory stores the `ngrok` and `loclx` binaries and the active phishing page.
+
+    ```bash
+    mkdir .htr
+    ```
+  </Step>
+
+  <Step title="Create logs/ directory">
+    Creates `logs/` in the current directory if it does not already exist. Captured credentials are written here at runtime.
+
+    ```bash
+    mkdir logs
+    ```
+  </Step>
+
+  <Step title="Extract Modules.zip">
+    If `Modules.zip` is present in the current directory, it is extracted quietly and then deleted. This populates the `.Modules/` directory with all phishing page templates.
+
+    ```bash
+    unzip -qq Modules.zip
+    rm Modules.zip
+    ```
+  </Step>
+
+  <Step title="Download ngrok">
+    If `.htr/ngrok` does not already exist, the script detects the system architecture and downloads the matching binary.
+
+    ```bash
+    # ARM / Android
+    curl -LO https://bin.equinox.io/c/4VmDzA7iaHb/ngrok-stable-linux-arm.zip
+
+    # x86 Linux
+    curl -LO https://bin.equinox.io/c/4VmDzA7iaHb/ngrok-stable-linux-386.zip
+    ```
+
+    The binary is extracted, moved to `.htr/ngrok`, and made executable.
+  </Step>
+
+  <Step title="Download loclx">
+    If `.htr/loclx` does not already exist, the script detects the system architecture and downloads the matching LocalXpose binary.
+
+    ```bash
+    # ARM / Android
+    curl -LO https://lxpdownloads.sgp1.digitaloceanspaces.com/cli/loclx-linux-arm.zip
+
+    # x86 Linux
+    curl -LO https://lxpdownloads.sgp1.digitaloceanspaces.com/cli/loclx-linux-386.zip
+    ```
+
+    The binary is extracted, moved to `.htr/loclx`, and made executable.
+  </Step>
+
+  <Step title="Create ~/.ssh/ directory">
+    Creates `~/.ssh/` if it does not already exist, which is required to store known host keys.
+
+    ```bash
+    mkdir ~/.ssh
+    ```
+  </Step>
+
+  <Step title="Write serveo.net known_hosts entries">
+    Writes the SSH public key fingerprints for `serveo.net` into `~/.ssh/known_hosts`. This prevents interactive host verification prompts when the Serveo tunnel is used.
+  </Step>
+
+  <Step title="Set execute permissions on nexphisher">
+    Marks the main script as executable.
+
+    ```bash
+    chmod +x nexphisher
+    ```
+  </Step>
+
+  <Step title="Print success message">
+    Displays a completion message and instructs you to run NexPhisher:
+
+    ```
+    Type bash nexphisher to run NEXPHISHER !!
+    ```
+  </Step>
+</Steps>
+
+<Check>
+  Once setup completes successfully, run `bash nexphisher` to launch the tool.
+</Check>

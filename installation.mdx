@@ -1,0 +1,167 @@
+---
+title: "Installation"
+description: "Install NexPhisher on Linux or Termux (Android) using the provided setup scripts."
+---
+
+## Prerequisites
+
+Before installing NexPhisher, make sure you have the following:
+
+- **Git** — used to clone the repository
+- **A supported operating system** — Debian/Ubuntu-based Linux or Termux on Android
+- **Root or sudo access** (Linux only) — required for `apt-get` to install system packages
+
+<Warning>
+  NexPhisher is no longer actively maintained. Consider using [ZPhisher](https://github.com/htr-tech/zphisher) for ongoing updates. This documentation covers NexPhisher v1.0.
+</Warning>
+
+## Installation steps
+
+<Tabs>
+  <Tab title="Linux">
+    <Steps>
+      <Step title="Update package lists and install git">
+        ```bash
+        apt update
+        apt install git -y
+        ```
+      </Step>
+      <Step title="Clone the repository">
+        ```bash
+        git clone git://github.com/htr-tech/nexphisher.git
+        ```
+      </Step>
+      <Step title="Enter the project directory">
+        ```bash
+        cd nexphisher
+        ```
+      </Step>
+      <Step title="Run the setup script">
+        ```bash
+        bash setup
+        ```
+
+        The `setup` script installs all required packages and binaries using `apt-get`:
+
+        - `ssh`
+        - `curl`
+        - `php`
+        - `unzip`
+        - `openssh-server`
+
+        It then creates the `.htr/` and `logs/` directories, extracts `Modules.zip` into `.Modules/`, and downloads architecture-appropriate binaries for **Ngrok** and **LocalXpose (loclx)** into `.htr/`.
+      </Step>
+      <Step title="Launch NexPhisher">
+        ```bash
+        bash nexphisher
+        ```
+      </Step>
+    </Steps>
+  </Tab>
+  <Tab title="Termux (Android)">
+    <Steps>
+      <Step title="Install git">
+        ```bash
+        apt install git -y
+        ```
+      </Step>
+      <Step title="Clone the repository">
+        ```bash
+        git clone git://github.com/htr-tech/nexphisher.git
+        ```
+      </Step>
+      <Step title="Enter the project directory">
+        ```bash
+        cd nexphisher
+        ```
+      </Step>
+      <Step title="Run the Termux setup script">
+        ```bash
+        bash tmux_setup
+        ```
+
+        The `tmux_setup` script installs packages using `apt` (not `apt-get`) and runs `apt upgrade -y` before installing:
+
+        - `curl`
+        - `openssh` (not `openssh-server`)
+        - `php`
+        - `unzip`
+
+        It also creates `.htr/` and `logs/` directories, extracts `Modules.zip`, and downloads the appropriate Ngrok and LocalXpose binaries for ARM architecture.
+      </Step>
+      <Step title="Launch NexPhisher">
+        ```bash
+        bash nexphisher
+        ```
+      </Step>
+    </Steps>
+  </Tab>
+</Tabs>
+
+## Single-command install (Linux)
+
+You can run the entire installation and launch sequence with one command:
+
+```bash
+apt update ; apt install git -y ; git clone git://github.com/htr-tech/nexphisher.git ; cd nexphisher ; bash setup ; bash nexphisher
+```
+
+<Note>
+  This command runs all steps sequentially. If any step fails (for example, if `apt-get` cannot install a package), subsequent steps will not run. Run each step individually if you need to troubleshoot.
+</Note>
+
+## What the setup scripts install
+
+<CodeGroup>
+
+```text Linux (bash setup)
+Packages (via apt-get):
+  - ssh
+  - curl
+  - php
+  - unzip
+  - openssh-server
+
+Binaries (downloaded to .htr/):
+  - ngrok  (ngrok-stable-linux-386.zip or ngrok-stable-linux-arm.zip)
+  - loclx  (loclx-linux-386.zip or loclx-linux-arm.zip)
+
+Directories created:
+  - .htr/
+  - logs/
+
+Archive extracted:
+  - Modules.zip  →  .Modules/
+```
+
+```text Termux (bash tmux_setup)
+Packages (via apt):
+  - curl
+  - openssh
+  - php
+  - unzip
+
+Binaries (downloaded to .htr/):
+  - ngrok  (ngrok-stable-linux-arm.zip)
+  - loclx  (loclx-linux-arm.zip)
+
+Directories created:
+  - .htr/
+  - logs/
+
+Archive extracted:
+  - Modules.zip  →  .Modules/
+```
+
+</CodeGroup>
+
+## Runtime requirements
+
+When `bash nexphisher` starts, it checks for the following before showing the menu. If any check fails, the tool exits with an error message and instructs you to run `bash setup`.
+
+- `php` is available in `PATH`
+- `curl` is available in `PATH`
+- `ssh` is available in `PATH`
+- `unzip` is available in `PATH`
+- `.htr/` directory exists
+- `.Modules/` directory exists

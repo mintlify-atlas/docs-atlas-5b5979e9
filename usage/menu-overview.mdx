@@ -1,0 +1,116 @@
+---
+title: 'Menu overview'
+description: 'How to navigate the NexPhisher interactive menu system to select phishing templates and tunneling options.'
+keywords: ['nexphisher', 'menu', 'cli', 'phishing', 'templates', 'navigation']
+---
+
+NexPhisher uses a numbered interactive menu system. When you run the tool, you are presented with the main menu, choose a platform (01–30), optionally select a sub-variant, then choose a tunneling method.
+
+## Main menu
+
+The main menu lists all 30 supported platform templates alongside two special options.
+
+| Option | Platform         | Option | Platform       | Option | Platform      | Special |
+|--------|-----------------|--------|----------------|--------|---------------|---------|
+| 01     | Facebook        | 11     | Twitch         | 21     | DeviantArt    |         |
+| 02     | Instagram       | 12     | Pinterest      | 22     | Badoo         |         |
+| 03     | Google          | 13     | Snapchat       | 23     | Origin        |         |
+| 04     | Microsoft       | 14     | LinkedIn       | 24     | CryptoCoin    |         |
+| 05     | Netflix         | 15     | eBay           | 25     | Yahoo         |         |
+| 06     | PayPal          | 16     | Dropbox        | 26     | WordPress     |         |
+| 07     | Steam           | 17     | ProtonMail     | 27     | Yandex        |         |
+| 08     | Twitter         | 18     | Spotify        | 28     | StackOverflow |         |
+| 09     | PlayStation     | 19     | Reddit         | 29     | VK            |         |
+| 10     | GitHub          | 20     | Adobe          | 30     | XBOX          |         |
+| **99** |                 |        |                |        |               | About   |
+| **00** |                 |        |                |        |               | Exit    |
+
+Platforms **01 (Facebook)**, **02 (Instagram)**, **03 (Google)**, and **29 (VK)** open a sub-menu with multiple page variants. All other platforms go directly to the tunnel menu.
+
+## Sub-menus
+
+### Facebook (01)
+
+| Option | Template name                        |
+|--------|--------------------------------------|
+| 01     | Traditional Login Page               |
+| 02     | Advanced Voting Poll Login Page      |
+| 03     | Fake Security Login Page             |
+| 04     | Facebook Messenger Login Page        |
+
+### Instagram (02)
+
+| Option | Template name                        |
+|--------|--------------------------------------|
+| 01     | Traditional Login Page               |
+| 02     | Auto Followers Login Page            |
+| 03     | Blue Badge Verify Login Page         |
+
+### Google/Gmail (03)
+
+| Option | Template name                        |
+|--------|--------------------------------------|
+| 01     | Gmail Old Login Page                 |
+| 02     | Gmail New Login Page                 |
+| 03     | Advanced Voting Poll                 |
+
+### VK (29)
+
+| Option | Template name                        |
+|--------|--------------------------------------|
+| 01     | Traditional Login Page               |
+| 02     | Advanced Voting Poll Login Page      |
+
+## Tunnel menu
+
+After selecting a template (and sub-variant where applicable), the tunnel menu is presented.
+
+| Option | Tunnel method   | Notes                        |
+|--------|----------------|------------------------------|
+| 01     | LocalHost       | No external exposure         |
+| 02     | Ngrok           | Default selection            |
+| 03     | Serveo          | Currently down               |
+| 04     | LocalXpose      | Supports custom subdomains   |
+| 05     | LocalHostRun    |                              |
+
+The default selection when pressing Enter without input is **02 (Ngrok)**.
+
+## Usage flow
+
+<Steps>
+  <Step title="Launch the tool">
+    Run NexPhisher from its installation directory:
+
+    ```bash
+    bash nexphisher
+    ```
+
+    The banner and main menu are displayed.
+  </Step>
+
+  <Step title="Select a platform template">
+    Enter the two-digit number for your target platform (e.g., `01` for Facebook, `10` for GitHub).
+
+    For platforms with multiple variants (Facebook, Instagram, Google, VK), a sub-menu appears. Enter the sub-option number to pick a specific page design.
+  </Step>
+
+  <Step title="Select a tunneling option">
+    The tunnel menu is shown. Enter a number between `01` and `05` to choose how the phishing page will be exposed. Press Enter without input to accept the default (Ngrok).
+  </Step>
+
+  <Step title="Receive the shareable URL">
+    NexPhisher starts a PHP server locally and launches the selected tunnel. The generated URL is printed to the terminal.
+  </Step>
+
+  <Step title="Wait for credentials">
+    The tool enters a polling loop, checking for incoming credential submissions every 0.75 seconds. When a victim submits the form, the account username and password are printed to the terminal and appended to `logs/<website>.log`.
+
+    The victim's IP address is captured separately and saved to `ip.txt`.
+
+    Press `Ctrl+C` to stop.
+  </Step>
+</Steps>
+
+<Note>
+  Entering `99` from the main menu opens the About screen, which displays author and version information. From there, `00` returns to the main menu and `99` exits the tool.
+</Note>

@@ -1,0 +1,114 @@
+---
+title: 'Dependencies'
+description: 'System packages, auto-downloaded binaries, and directory structure required by NexPhisher.'
+keywords: ['dependencies', 'requirements', 'packages', 'ngrok', 'loclx', 'php', 'curl']
+---
+
+NexPhisher requires a set of system packages and downloads two port-forwarding binaries during setup. All dependencies are verified at runtime before the tool starts.
+
+## System packages
+
+The setup script installs the following packages using the system package manager.
+
+<Columns cols={2}>
+  <Card title="php" icon="server">
+    Runs the local web server via `php -S` to serve the active phishing page.
+  </Card>
+  <Card title="curl" icon="arrow-down-to-line">
+    Fetches the public tunnel URL from the Ngrok local API at `localhost:4040/api/tunnels`.
+  </Card>
+  <Card title="ssh / openssh" icon="lock">
+    Required for Serveo and LocalHostRun SSH-based tunneling methods.
+  </Card>
+  <Card title="unzip" icon="file-archive">
+    Extracts `Modules.zip` (phishing templates) and the downloaded tunnel binaries.
+  </Card>
+  <Card title="git" icon="git-branch">
+    Needed to clone the NexPhisher repository. This is a prerequisite before running setup.
+  </Card>
+</Columns>
+
+<Note>
+  `git` is not installed by the setup script — it must already be present on your system to clone the repository.
+</Note>
+
+## Auto-downloaded binaries
+
+The setup script downloads two port-forwarding binaries directly from their upstream sources. The correct archive is selected automatically based on your system architecture.
+
+### Architecture detection
+
+Both setup scripts inspect `uname -a` output to detect the architecture:
+
+- If the output contains `arm` or `Android`, the **ARM** binary is downloaded.
+- Otherwise, the **x86 (386)** binary is downloaded.
+
+<Info>
+  Termux on Android will always resolve to the ARM path, since `uname -a` on Android devices includes `Android`.
+</Info>
+
+### ngrok
+
+A port-forwarding binary used to expose the local PHP server over a public HTTPS URL.
+
+| Architecture | Archive | Final path |
+|---|---|---|
+| ARM / Android | `ngrok-stable-linux-arm.zip` | `.htr/ngrok` |
+| x86 Linux | `ngrok-stable-linux-386.zip` | `.htr/ngrok` |
+
+Downloaded from: `https://bin.equinox.io/c/4VmDzA7iaHb/`
+
+### loclx (LocalXpose)
+
+An alternative port-forwarding binary used for the LocalXpose tunnel option.
+
+| Architecture | Archive | Final path |
+|---|---|---|
+| ARM / Android | `loclx-linux-arm.zip` | `.htr/loclx` |
+| x86 Linux | `loclx-linux-386.zip` | `.htr/loclx` |
+
+Downloaded from: `https://lxpdownloads.sgp1.digitaloceanspaces.com/cli/`
+
+Both binaries are set executable (`chmod +x`) after being moved into `.htr/`.
+
+## Directory structure
+
+Setup creates the following directories if they do not already exist.
+
+<Tree>
+  <Tree.Folder name=".htr" defaultOpen>
+    <Tree.File name="ngrok" />
+    <Tree.File name="loclx" />
+    <Tree.Folder name="www" defaultOpen>
+      <Tree.File name="index.html" />
+    </Tree.Folder>
+  </Tree.Folder>
+  <Tree.Folder name="logs">
+    <Tree.File name="usernames.dat" />
+  </Tree.Folder>
+  <Tree.Folder name=".Modules">
+    <Tree.File name="(phishing page templates)" />
+  </Tree.Folder>
+</Tree>
+
+| Directory | Purpose |
+|---|---|
+| `.htr/` | Stores `ngrok`, `loclx`, and the active `www/` web root |
+| `.htr/www/` | Temporary web root for the currently active phishing page |
+| `logs/` | Stores captured credential log files |
+| `.Modules/` | Extracted from `Modules.zip`; contains all phishing page templates |
+
+## Runtime checks
+
+Before launching, NexPhisher's `reqs()` function verifies the environment is correctly set up. It checks that all of the following are present:
+
+- `php` is in `PATH`
+- `curl` is in `PATH`
+- `ssh` is in `PATH`
+- `unzip` is in `PATH`
+- The `.htr/` directory exists
+- The `.Modules/` directory exists
+
+<Warning>
+  If any check fails, NexPhisher will exit with an error. Run the appropriate setup script to resolve missing dependencies or directories.
+</Warning>

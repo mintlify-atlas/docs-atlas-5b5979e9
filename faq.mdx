@@ -1,0 +1,112 @@
+---
+title: "FAQ"
+description: "Frequently asked questions about NexPhisher."
+---
+
+<AccordionGroup>
+  <Accordion title="What are the system requirements?">
+    NexPhisher requires:
+
+    - **Linux** (Debian/Ubuntu or derivatives) or **Termux** (Android)
+    - `git` to clone the repository
+    - An internet connection during setup (to download Ngrok, LocalXpose, and unpack modules)
+
+    The setup script installs all other dependencies automatically using `apt-get`: `php`, `curl`, `ssh`, `unzip`, and `openssh-server`. On Termux, use `tmux_setup` instead of `setup`.
+  </Accordion>
+
+  <Accordion title="How do I update NexPhisher?">
+    Pull the latest changes from the repository:
+
+    ```bash
+    git pull
+    ```
+
+    Run this from inside the `nexphisher` directory.
+
+    <Note>
+      NexPhisher is no longer actively maintained. The successor project is [ZPhisher](https://github.com/htr-tech/zphisher), which receives ongoing updates and has more templates. Consider migrating to ZPhisher for continued improvements.
+    </Note>
+  </Accordion>
+
+  <Accordion title="Why is Serveo marked 'Currently Down'?">
+    The tunnel menu displays option 03 as:
+
+    ```
+    [03] Serveo [Currently Down]
+    ```
+
+    This label is hardcoded in the `nexphisher` script. Serveo.net has been intermittently unavailable, so the option is flagged to warn you before you select it.
+
+    Use Ngrok (02), LocalXpose (04), or LocalHostRun (05) as working alternatives.
+  </Accordion>
+
+  <Accordion title="Can I use NexPhisher on Windows?">
+    No. NexPhisher is a Bash script and depends on Linux system tools (`apt-get`, `php`, `ssh`, `curl`, `unzip`). It requires Linux or Android with Termux. It will not run on Windows, even with WSL, unless you use a full Linux environment.
+  </Accordion>
+
+  <Accordion title="Where are captured credentials stored?">
+    Credentials are saved per-platform in the `logs/` directory:
+
+    ```
+    logs/facebook.log
+    logs/instagram.log
+    logs/google.log
+    ...
+    ```
+
+    Each file is appended — not overwritten — each time credentials are captured for that platform.
+
+    The visitor's IP address is appended to `ip.txt` in the project root. The raw capture file is written to `.htr/www/ip.txt` first, then appended to `ip.txt` and deleted.
+  </Accordion>
+
+  <Accordion title="Why isn't Ngrok generating a URL?">
+    Two common reasons:
+
+    1. **No authtoken.** Ngrok requires a free account and a configured authtoken. The setup script downloads the binary but does not configure authentication. Register at [ngrok.com](https://ngrok.com) and run:
+
+       ```bash
+       .htr/ngrok authtoken YOUR_TOKEN_HERE
+       ```
+
+    2. **Ngrok didn't start in time.** The script waits only 7 seconds for Ngrok to start before querying `http://127.0.0.1:4040/api/tunnels`. If Ngrok is slow to start or has already exited due to an auth error, the URL will be empty.
+  </Accordion>
+
+  <Accordion title="Can I run NexPhisher without internet?">
+    Yes, using the **Localhost** option (01) from the tunnel menu. The PHP server is bound to `127.0.0.1:5555`, making the phishing page accessible only on your local machine.
+
+    If you want others on the same local network to reach the page, they would need direct network access to your machine's IP on port 5555 — no tunnel is created.
+
+    All tunneling options (Ngrok, Serveo, LocalXpose, LocalHostRun) require an active internet connection.
+  </Accordion>
+
+  <Accordion title="What is the successor to NexPhisher?">
+    [ZPhisher](https://github.com/htr-tech/zphisher) is the actively maintained successor by the same author (HTR-TECH). It includes more templates, more tunneling options, and ongoing bug fixes. NexPhisher v1.0 is no longer updated.
+  </Accordion>
+
+  <Accordion title="How do I stop NexPhisher?">
+    Press **Ctrl+C**. NexPhisher intercepts the signal and runs the `stop()` function, which kills the `ngrok`, `php`, and `ssh` processes it started, removes the `.nexlink` file, and exits.
+
+    If any processes remain after exit, kill them manually:
+
+    ```bash
+    pkill -f ngrok
+    pkill -f php
+    pkill -f ssh
+    ```
+  </Accordion>
+
+  <Accordion title="What is the .nexlink file?">
+    `.nexlink` is a temporary file used to capture tunnel URL output from Serveo and LocalXpose. The script redirects the SSH or `loclx` process output to this file, then reads it to extract the public URL.
+
+    NexPhisher deletes `.nexlink` at two points:
+
+    - At the start of `tunnel_menu()`, before launching a new tunnel
+    - In the `stop()` function, when you press Ctrl+C
+
+    If the file is present after an unexpected crash, you can safely delete it:
+
+    ```bash
+    rm -f .nexlink
+    ```
+  </Accordion>
+</AccordionGroup>

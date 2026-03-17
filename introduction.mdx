@@ -1,0 +1,88 @@
+---
+title: "Introduction"
+description: "NexPhisher — Advanced Phishing Tool with 30+ Templates"
+---
+
+<img
+  src="https://raw.githubusercontent.com/htr-tech/release-download/master/images/banner/nexphisher.png"
+  alt="NexPhisher Banner"
+  style={{ width: "100%", borderRadius: "12px" }}
+/>
+
+## What is NexPhisher?
+
+NexPhisher is an advanced, terminal-based phishing tool written entirely in Bash. It provides 30+ realistic login page templates for major platforms and supports five different port forwarding / tunneling methods to expose a local phishing server over the internet.
+
+<Warning>
+  NexPhisher is no longer actively maintained. The successor project is [ZPhisher](https://github.com/htr-tech/zphisher), which receives ongoing updates and improvements. This documentation covers NexPhisher v1.0.
+</Warning>
+
+NexPhisher runs on:
+
+- **Linux** (Debian/Ubuntu and derivatives — uses `apt`)
+- **Termux** (Android terminal emulator)
+
+## How it works
+
+1. You select one of 30+ platform templates from an interactive menu.
+2. NexPhisher spins up a local PHP web server hosting the chosen login page clone.
+3. You pick a port forwarding option (Ngrok, Serveo, LocalXpose, LocalHostRun, or plain localhost).
+4. The tool generates a shareable URL and waits for a target to visit and submit credentials.
+5. Captured usernames, passwords, and the visitor's IP address are displayed in the terminal and saved to a log file.
+
+## Key features
+
+<CardGroup cols={2}>
+  <Card title="30+ Platform Templates" icon="browser">
+    Realistic login page clones for Facebook, Instagram, Google, Microsoft, Netflix, PayPal, Steam, Twitter, and many more.
+  </Card>
+  <Card title="5 Tunneling Options" icon="network-wired">
+    LocalHost, Ngrok, Serveo, LocalXpose, and LocalHostRun — choose the method that works in your environment.
+  </Card>
+  <Card title="Credential Capture" icon="key">
+    Automatically captures submitted usernames and passwords, displaying them in real time and saving to per-platform log files.
+  </Card>
+  <Card title="IP Tracking" icon="location-dot">
+    Records the victim's IP address when they visit the phishing page.
+  </Card>
+  <Card title="Custom Subdomains" icon="link">
+    Generate custom subdomains with Serveo and LocalXpose for more convincing URLs.
+  </Card>
+  <Card title="Linux & Termux" icon="terminal">
+    Separate setup scripts for standard Linux (`setup`) and Termux on Android (`tmux_setup`).
+  </Card>
+</CardGroup>
+
+## Supported platforms
+
+NexPhisher includes templates for 30 platforms across social, gaming, productivity, and finance categories:
+
+| # | Platform | # | Platform | # | Platform |
+|---|----------|---|----------|---|----------|
+| 01 | Facebook (4 variants) | 11 | Twitch | 21 | DeviantArt |
+| 02 | Instagram (3 variants) | 12 | Pinterest | 22 | Badoo |
+| 03 | Google/Gmail (3 variants) | 13 | Snapchat | 23 | Origin |
+| 04 | Microsoft | 14 | LinkedIn | 24 | CryptoCoin |
+| 05 | Netflix | 15 | eBay | 25 | Yahoo |
+| 06 | PayPal | 16 | Dropbox | 26 | WordPress |
+| 07 | Steam | 17 | ProtonMail | 27 | Yandex |
+| 08 | Twitter | 18 | Spotify | 28 | StackOverflow |
+| 09 | PlayStation | 19 | Reddit | 29 | VK (2 variants) |
+| 10 | GitHub | 20 | Adobe | 30 | Xbox |
+
+## Next steps
+
+<CardGroup cols={2}>
+  <Card title="Installation" icon="download" href="/installation">
+    Install NexPhisher on Linux or Termux in minutes.
+  </Card>
+  <Card title="Quickstart" icon="rocket" href="/quickstart">
+    Run your first phishing simulation end-to-end.
+  </Card>
+  <Card title="Phishing Templates" icon="clone" href="/usage/phishing-templates">
+    Browse all 30+ available login page templates.
+  </Card>
+  <Card title="Port Forwarding" icon="globe" href="/usage/port-forwarding">
+    Configure tunneling to expose your server publicly.
+  </Card>
+</CardGroup>

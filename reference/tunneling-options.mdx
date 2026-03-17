@@ -1,0 +1,108 @@
+---
+title: 'Tunneling options'
+description: 'Reference for all five port-forwarding methods available in NexPhisher.'
+sidebarTitle: 'Tunneling options'
+icon: 'network-wired'
+keywords: ['tunneling', 'ngrok', 'serveo', 'localxpose', 'localhostrun', 'port forwarding']
+---
+
+After selecting a template, NexPhisher presents a tunneling menu. The selected method starts a PHP web server locally and exposes it through a public URL (or keeps it local). The default selection is **Ngrok** (`02`).
+
+<Columns cols={2}>
+  <Card title="LocalHost" icon="house" >
+    Local-only access. No external URL is generated. Useful for testing on the same machine.
+  </Card>
+  <Card title="Ngrok" icon="globe">
+    Generates a public `ngrok.io` URL. Requires the Ngrok binary in `.htr/ngrok`.
+  </Card>
+  <Card title="Serveo" icon="server">
+    SSH-based tunnel to `serveo.net`. Supports custom subdomains. Currently marked as down in the menu.
+  </Card>
+  <Card title="LocalXpose" icon="arrow-up-right-from-square">
+    Uses the `loclx` binary to create a `loclx.io` URL. Supports custom subdomains.
+  </Card>
+  <Card title="LocalHostRun" icon="terminal">
+    SSH-based tunnel to `ssh.localhost.run`. No custom subdomain support.
+  </Card>
+</Columns>
+
+## Option reference
+
+| # | Name | PHP port | URL source | Custom subdomain | Status |
+|---|------|----------|------------|-----------------|--------|
+| 01 | LocalHost | 5555 | `http://127.0.0.1:5555` (local only) | No | Stable |
+| 02 | Ngrok | 5555 | Ngrok API at `http://127.0.0.1:4040/api/tunnels` | No | Stable |
+| 03 | Serveo | Configurable (default 5555) | `.nexlink` file via SSH output | Yes | Currently down |
+| 04 | LocalXpose | 4142 | `.nexlink` file via `loclx` output | Yes | Stable |
+| 05 | LocalHostRun | 4545 | Printed directly by SSH to `ssh.localhost.run` | No | Stable |
+
+## Option details
+
+### `[01]` LocalHost
+
+Starts a PHP server bound to `127.0.0.1:5555`. No tunnel is created — the phishing page is only reachable from the local machine.
+
+```text
+URL: http://127.0.0.1:5555
+```
+
+### `[02]` Ngrok
+
+Starts a PHP server on port `5555`, then launches the Ngrok binary located at `.htr/ngrok`. After a 7-second startup delay, the script fetches the public URL from the Ngrok local API.
+
+```bash
+# URL is retrieved with:
+curl -s -N http://127.0.0.1:4040/api/tunnels
+# Matched against pattern: https://[-0-9a-z]*\.ngrok.io
+```
+
+### `[03]` Serveo
+
+<Warning>
+  Serveo is marked **Currently Down** in the tunnel menu. The option is present in the source but the service may be unavailable.
+</Warning>
+
+Opens an SSH reverse tunnel to `serveo.net`. Prompts for a custom port (default `5555`) and an optional custom subdomain.
+
+- With custom subdomain: `ssh -R <subdomain>:80:localhost:<port> serveo.net`
+- Without custom subdomain: `ssh -R 80:localhost:<port> serveo.net`
+
+The tunnel URL is written to `.nexlink` and read back using the pattern `http.*`.
+
+### `[04]` LocalXpose
+
+Starts a PHP server on port `4142`, then runs the `loclx` binary from `.htr/loclx`. Prompts for an optional custom subdomain.
+
+```bash
+# With custom subdomain:
+loclx tunnel http --to :4142 --subdomain <subdomain>
+
+# Without custom subdomain:
+loclx tunnel http --to :4142
+```
+
+The URL is written to `.nexlink` and matched against the pattern `https://[0-9a-z]*\.loclx.io`.
+
+### `[05]` LocalHostRun
+
+Starts a PHP server on port `4545`, then opens an SSH reverse tunnel to `ssh.localhost.run`. The public URL is printed directly by the SSH process to stdout — no `.nexlink` file is used.
+
+```bash
+ssh -R 80:localhost:4545 ssh.localhost.run
+```
+
+<Note>
+  With LocalHostRun, the URL appears in the terminal as part of the SSH session output. Press `Ctrl+C` to end the SSH session and view captured credentials.
+</Note>
+
+## The `.nexlink` file
+
+Options 03 (Serveo) and 04 (LocalXpose) write the tunnel URL to a temporary file named `.nexlink` in the NexPhisher root directory.
+
+- The file is **deleted** at the start of each tunnel session.
+- The file is **deleted** when NexPhisher exits (via the `stop()` function).
+- The script reads the URL from this file after a startup delay and then prints it to the terminal.
+
+<Warning>
+  Do not manually edit or delete `.nexlink` while a tunnel session is active — doing so will prevent the URL from being displayed.
+</Warning>

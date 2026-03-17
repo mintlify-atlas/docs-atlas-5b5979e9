@@ -1,0 +1,112 @@
+---
+title: 'Templates'
+description: 'Complete reference for all phishing page templates included with NexPhisher.'
+sidebarTitle: 'Templates'
+icon: 'layer-group'
+keywords: ['templates', 'phishing pages', 'website', 'identifier']
+---
+
+NexPhisher ships with 30+ phishing page templates across 30 platforms. Platforms marked with a sub-menu require a second selection after choosing the main menu number.
+
+<Info>
+  Log files are stored at `logs/<identifier>.log` — for example, selecting the `facebook` template writes captured credentials to `logs/facebook.log`.
+</Info>
+
+## Platforms with sub-menus
+
+The following platforms present a secondary selection menu after you choose them from the main menu.
+
+### Facebook `[01]`
+
+| Sub | Description | Identifier |
+|-----|-------------|------------|
+| 01 | Traditional Login Page | `facebook` |
+| 02 | Advanced Voting Poll Login Page | `fb_advanced` |
+| 03 | Fake Security Login Page | `fb_security` |
+| 04 | Facebook Messenger Login Page | `fb_messenger` |
+
+### Instagram `[02]`
+
+| Sub | Description | Identifier |
+|-----|-------------|------------|
+| 01 | Traditional Login Page | `instagram` |
+| 02 | Auto Followers Login Page | `ig_followers` |
+| 03 | Blue Badge Verify Login Page | `ig_verify` |
+
+### Google `[03]`
+
+| Sub | Description | Identifier |
+|-----|-------------|------------|
+| 01 | Gmail Old Login Page | `google` |
+| 02 | Gmail New Login Page | `google_new` |
+| 03 | Advanced Voting Poll | `google_poll` |
+
+### VK `[29]`
+
+| Sub | Description | Identifier |
+|-----|-------------|------------|
+| 01 | Traditional Login Page | `vk` |
+| 02 | Advanced Voting Poll Login Page | `vk_poll` |
+
+## Single-option platforms
+
+These platforms go directly to the tunneling menu without a sub-menu.
+
+| Menu | Platform | Identifier |
+|------|----------|------------|
+| 04 | Microsoft | `microsoft` |
+| 05 | Netflix | `netflix` |
+| 06 | PayPal | `paypal` |
+| 07 | Steam | `steam` |
+| 08 | Twitter | `twitter` |
+| 09 | PlayStation | `playstation` |
+| 10 | GitHub | `github` |
+| 11 | Twitch | `twitch` |
+| 12 | Pinterest | `pinterest` |
+| 13 | Snapchat | `snapchat` |
+| 14 | LinkedIn | `linkedin` |
+| 15 | eBay | `ebay` |
+| 16 | Dropbox | `dropbox` |
+| 17 | ProtonMail | `protonmail` |
+| 18 | Spotify | `spotify` |
+| 19 | Reddit | `reddit` |
+| 20 | Adobe | `adobe` |
+| 21 | DeviantArt | `deviantart` |
+| 22 | Badoo | `badoo` |
+| 23 | Origin | `origin` |
+| 24 | CryptoCoinSniper | `cryptocoinsniper` |
+| 25 | Yahoo | `yahoo` |
+| 26 | WordPress | `wordpress` |
+| 27 | Yandex | `yandex` |
+| 28 | Stack Overflow | `stackoverflow` |
+| 30 | Xbox | `xbox` |
+
+## Special menu options
+
+| Option | Action |
+|--------|--------|
+| 99 | Display the About page |
+| 00 | Exit NexPhisher |
+
+## Log file paths
+
+Every template writes captured credentials to a file named after its identifier inside the `logs/` directory.
+
+```text
+logs/facebook.log
+logs/fb_advanced.log
+logs/fb_security.log
+logs/fb_messenger.log
+logs/instagram.log
+logs/ig_followers.log
+logs/ig_verify.log
+logs/google.log
+logs/google_new.log
+logs/google_poll.log
+logs/vk.log
+logs/vk_poll.log
+logs/microsoft.log
+# ... and so on for each identifier
+```
+
+See [Log files](/reference/log-files) for details on the log format and how credentials are captured.
