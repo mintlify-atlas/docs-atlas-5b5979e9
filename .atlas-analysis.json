@@ -1,0 +1,60 @@
+{
+  "projectType": "cli-tool",
+  "projectName": "NexPhisher",
+  "projectDescription": "A Bash-based advanced phishing tool with 30+ login page templates and multiple port forwarding options for Linux and Termux environments.",
+  "theme": "aspen",
+  "primaryColor": "#848c8e",
+  "lightColor": "#11161e",
+  "darkColor": "#cfd0d2",
+  "navigation": {
+    "tabs": [
+      {
+        "tab": "Documentation",
+        "groups": [
+          {
+            "group": "Get Started",
+            "pages": ["introduction", "installation", "quickstart"]
+          },
+          {
+            "group": "Usage",
+            "pages": ["usage/menu-overview", "usage/phishing-templates", "usage/port-forwarding"]
+          },
+          {
+            "group": "Configuration",
+            "pages": ["configuration/dependencies", "configuration/setup-options"]
+          },
+          {
+            "group": "Reference",
+            "pages": ["reference/templates", "reference/tunneling-options", "reference/log-files"]
+          },
+          {
+            "group": "Help",
+            "pages": ["troubleshooting", "faq"]
+          }
+        ]
+      }
+    ]
+  },
+  "keyFeatures": [
+    "30+ phishing page templates covering major platforms (Facebook, Instagram, Google, Microsoft, Netflix, etc.)",
+    "5 port forwarding / tunneling options: Localhost, Ngrok, Serveo, LocalXpose, LocalHostRun",
+    "Automatic credential capture and logging to per-site log files",
+    "Victim IP address tracking and logging",
+    "Interactive terminal menu for easy template selection",
+    "Support for both Linux (apt) and Termux (Android) environments",
+    "Custom subdomain support for Serveo and LocalXpose tunnels",
+    "Multiple Facebook variants: traditional, voting poll, fake security, Messenger"
+  ],
+  "publicApiSurface": [
+    "bash setup — Install dependencies and set up the environment (Linux)",
+    "bash tmux_setup — Install dependencies and set up the environment (Termux/Android)",
+    "bash nexphisher — Launch the interactive phishing tool menu",
+    "Menu option 01-30 — Select a phishing template by number",
+    "Tunnel option 01 — Use localhost (127.0.0.1:5555)",
+    "Tunnel option 02 — Use Ngrok tunnel",
+    "Tunnel option 03 — Use Serveo tunnel (with optional custom subdomain)",
+    "Tunnel option 04 — Use LocalXpose tunnel (with optional custom subdomain)",
+    "Tunnel option 05 — Use LocalHostRun tunnel",
+    "logs/<website>.log — Captured credentials stored per platform"
+  ]
+}
